@@ -151,9 +151,10 @@ function asignarSlugs(eventos) {
   }
 }
 
+// An event announced by several times (horas) sorts by the first of them.
 const comparar = (a, b) =>
   a.fecha.localeCompare(b.fecha) ||
-  (a.hora ?? '99:99').localeCompare(b.hora ?? '99:99') ||
+  (a.hora ?? a.horas?.[0] ?? '99:99').localeCompare(b.hora ?? b.horas?.[0] ?? '99:99') ||
   a.titulo.localeCompare(b.titulo, 'es');
 
 function aplicarOverrides(eventos, overrides, problemas, descartados) {
@@ -339,7 +340,6 @@ export function normalizeWeek({ week, calendars, lectura = {}, overrides = {}, d
         .map((e) => e.hora)
         .sort()
         .at(-1);
-      // An event announced by several times (horas) starts at the first of them.
       const empieza = (e) => e.hora ?? e.horas?.[0];
       eventos = eventos.filter((e) => e.fecha > corte || (e.fecha === corte && ultimoServicio && empieza(e) > ultimoServicio));
       inicioTexto = eventos.some((e) => e.fecha === corte) ? corte : addDays(corte, 1);

@@ -615,6 +615,15 @@ test('on a service day, an event announced by several times (horas) stays when i
   assert.deepEqual(doc.events[0].horas, ['14:00', '16:00']);
 });
 
+test('an event announced by several times (horas) sorts by the first of them', () => {
+  const { doc, problemas } = run(
+    [allDay('Misionero', '2026-09-27', '2026-09-28'), timed('Reunion', '2026-09-27T14:00:00-05:00', '2026-09-27T16:00:00-05:00')],
+    { lectura: { iglesia: IGLESIA, eventos: { 'id-Misionero': { horas: ['09:00', '10:30'] } } } },
+  );
+  assert.deepEqual(problemas, []);
+  assert.deepEqual(doc.events.map((e) => e.titulo), ['Misionero', 'Reunion']);
+});
+
 test('lectura.hasta ends the run before the Sunday: later days drop out and the week text says it', () => {
   const { doc, problemas } = run([allDay('Sabado', '2026-09-26', '2026-09-27'), allDay('Domingo', '2026-09-27', '2026-09-28')], {
     lectura: { iglesia: IGLESIA, hasta: '2026-09-26', recurrentes: [{ dia: 'domingo', titulo: 'Culto', hora: '09:00' }] },
